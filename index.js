@@ -74,12 +74,6 @@ app.delete('/api/persons/:id', (request, response) => {
   response.status(204).end()
 })
 
-const generateId = () => {
-  const maxId = Math.floor(Math.random() * 100000) + 1
-  
-  return String(maxId)
-}
-
 app.post('/api/persons', (request, response) => {
   const body = request.body
 
@@ -93,21 +87,15 @@ app.post('/api/persons', (request, response) => {
       error: 'name missing'
     })
   }
-  else if (persons.some(person => person.name === body.name)) {
-    return response.status(400).json({
-     error: 'name must be unique'
-    })
-  }
   
-  const person = {
-    id: generateId(),
+  const person = new Person({
     name: body.name,
-    number: body.number
-  }
+    number: body.number,
+  })
 
-  persons = persons.concat(person)
-
-  response.json(person)
+  person.save().then(savedPerson => {
+    response.json(savedPerson)
+  })
 })
 
 const PORT = process.env.PORT
